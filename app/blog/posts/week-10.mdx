@@ -1,0 +1,21 @@
+---
+title: 'Week 10 bij Nexu'
+week: 10
+tags: 'Certificaten, SharePoint, Klantproject, Odoo-updates, Lessons learned'
+---
+
+Vorige week gingen de eerste certificaten naar SharePoint. Odoo hield toen nog een kopie bij. Deze week veranderde dat: SharePoint is nu de enige plek waar de bestanden staan.
+
+Open je een certificaat in Odoo, dan haalt Odoo het bestand op dat moment uit SharePoint. Odoo bewaart alleen nog de gegevens: van wie het is, tot wanneer het geldt en de tekst om op te zoeken. Bij elk certificaat staat nu een knop om het te bekijken en een knop om het in SharePoint te openen. Ook de certificaten die nog moeten worden nagekeken staan in SharePoint, in een eigen map. Verwijderde certificaten gaan naar een aparte map.
+
+Werkt de verbinding met SharePoint even niet, dan wacht het bestand in Odoo. Bovenaan het certificaat staat dan dat het nog niet in SharePoint staat, en waarom. Zodra de verbinding terug werkt, gaat het er vanzelf heen.
+
+Tijdens het testen verwijderde ik een bestand rechtstreeks in SharePoint. In Odoo stond het certificaat er nog, en zelfs het beeld van het document bleef zichtbaar. Dat klopte niet. Nu kijkt Odoo geregeld na of de bestanden er nog zijn. Is een bestand in SharePoint verwijderd, dan wordt het certificaat ook in Odoo verwijderd. In de geschiedenis van het certificaat staat dan waarom. Verplaats je een bestand in SharePoint, dan vindt Odoo het nog altijd terug.
+
+Bij het klantproject zocht ik vooral uit wat er allemaal met standaard Odoo kan. Vorige week zette ik de basis op, deze week ging ik na hoe ver je daarmee komt zonder iets zelf te bouwen. Dat bleek al heel veel te zijn.
+
+Daarna keek ik naar wat standaard Odoo niet kan, en waarvoor we dus wel een eigen module nodig hebben. Bij elk punt schreef ik waar in Odoo het speelt, zoals bij de inkoop of bij de webshop, en waarom standaard Odoo daar niet volstaat. Daar maakte ik een document over, zodat het ook duidelijk is.
+
+Bij elk punt hoort ook de vraag of het zal breken als er een nieuwe versie van Odoo komt. Eerst vergeleek ik enkel de laatste twee versies. Toen ik dat nog eens bekeek, bleek dat niet genoeg: dat iets één keer niet veranderde, zegt weinig over de volgende keer. Daarom vergeleek ik dezelfde stukken over vijf versies van Odoo. Sommige bleven altijd hetzelfde, andere veranderden bijna elke keer. Pas zo kon ik echt zeggen waar het risico klein is en waar niet.
+
+Wat ik deze week geleerd heb: eerst kijken wat er al bestaat, en pas daarna zelf iets bouwen. Standaard Odoo kon veel meer dan ik dacht, waardoor er maar een paar dingen overblijven die echt code-werk nodig hebben. En voor die dingen weet ik nu ook hoe groot de kans is dat ze breken bij een nieuwe versie.
