@@ -1,0 +1,17 @@
+---
+title: 'Week 13 bij Nexu'
+week: 13
+tags: 'Integratie, Lessons learned, n8n'
+---
+
+Vorige week zocht ik uit hoe de bestellingen uit het programma van de klanten vanzelf in Odoo kunnen komen. Deze week werkte ik dat verder uit, en daarna ging ik verder met de rest van het project.
+
+Het echte programma van de klanten heb ik niet. Daarom bouwde ik een kleine nagemaakte website die doet alsof ze dat programma is. Die website is een proof of concept: ze toont dat de koppeling werkt, maar het is niet wat de klanten later echt zullen gebruiken.
+
+Eerst veranderde de manier waarop een bestelling binnenkomt. Vroeger werd ze in Odoo meteen goedgekeurd. Nu komt ze in het winkelmandje van de klant terecht. De klant logt in, ziet zijn producten in het mandje staan en kan daar verder winkelen voor hij afrekent. Om te bewijzen wie er bestelt, gebruikt het programma een aparte code in plaats van het gewone wachtwoord, net zoals je bij een google account een aparte app-code aanmaakt om in te loggen. Ik testte ook wat er gebeurt met een foute naam of een foute code. Dan wordt de bestelling geweigerd.
+
+Daarna ging ik verder met het aanbod. Er is nu een vast aanbod, dat het hele jaar te koop is, en een tijdelijk aanbod met acties. Bij sommige acties krijg je pas korting vanaf een groot aantal, bijvoorbeeld 1000 stuks. Twee klanten bestelden elk 500 stuks. Die twee bestellingen voegde ik samen tot één grote bestelling bij de leverancier, zodat de korting toch gold. Daarna volgde ik alles tot het einde: de levering, de verdeling over de klanten en elke factuur.
+
+Ook hier ging niet alles meteen goed. Ik had een bestelling geannuleerd en daarna opnieuw goedgekeurd. Daardoor stond ze plots twee keer bij het andere bedrijf. Daarnaast toonde de webshop de korting als een doorgestreepte prijs, terwijl de klanten de korting niet mogen zien. Met een vaste prijs in plaats van een percentage zien ze nu alleen de prijs die ze betalen.
+
+Wat ik deze week heb geleerd is dat je altijd door de ogen van de klant moet kijken om iets te testen.
