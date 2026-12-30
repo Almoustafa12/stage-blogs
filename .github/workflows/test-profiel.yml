@@ -1,0 +1,83 @@
+name: Profiel en blogs controleren
+on:
+  push:
+    branches: [test-profiel-7df1503]
+    paths: [.github/workflows/test-profiel.yml]
+permissions:
+  contents: read
+env:
+  BASE: 7df1503cb0329d2a97484892df7821598f93ca0a
+  PATCH: 47c3443d59342a15c56bec578b60b2e6a54b0799e70cde5f61b32ab075034817
+  CHECK: 9361b119055d8502456f29bd1d71f2ff9fa459845f3d260f172d70cfd53a6bf8
+  NEXT_TELEMETRY_DISABLED: 1
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Controleer bestanden en pas de wijzigingen toe op de originele versie
+        run: |
+          echo "$PATCH  profiel.patch" | sha256sum -c
+          echo "$CHECK  controle.cjs" | sha256sum -c
+          cp profiel.patch controle.cjs "$RUNNER_TEMP/"
+          git switch --detach "$BASE"
+          git apply --index --whitespace=error "$RUNNER_TEMP/profiel.patch"
+          git diff --cached --check
+          git diff --cached --stat
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Bouw de site met het bestaande lockbestand
+        run: |
+          npm install -g pnpm@10 --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm build
+      - name: Test alle weken en bekijk het profiel in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts playwright-core@1.61.0
+          pnpm start --hostname 127.0.0.1 --port 3100 &
+          base=http://127.0.0.1:3100
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS "$base/" -o /tmp/home.html
+          grep -q 'Alle weken' /tmp/home.html
+          for route in over blog/week-{1..14} rss sitemap.xml admin/login; do
+            curl -fsS "$base/$route" -o /tmp/page.html
+            test -s /tmp/page.html
+            echo "$route OK"
+          done
+          mkdir screens
+          node "$RUNNER_TEMP/controle.cjs"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: profiel-schermen
+          path: screens/*.png
+          retention-days: 1
+  wijzigingsvoorstel:
+    needs: test
+    if: github.event.before == '56d7ee589e78428e0857084893d71f1025452cc4' && github.repository == 'Almoustafa12/stage-blogs'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 3
+      - name: Zet alleen de geteste code op een nieuwe branch
+        run: |
+          echo "$PATCH  profiel.patch" | sha256sum -c
+          cp profiel.patch "$RUNNER_TEMP/"
+          git fetch origin main --depth=1
+          test "$(git rev-parse FETCH_HEAD)" = "$BASE"
+          git switch --detach "$BASE"
+          git apply --index --whitespace=error "$RUNNER_TEMP/profiel.patch"
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Geef het portret meer ruimte en vereenvoudig blog en beheer'
+          git push origin HEAD:refs/heads/profiel-en-code
