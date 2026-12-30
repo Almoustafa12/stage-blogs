@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 5
+          fetch-depth: 6
       - name: Controleer bestanden en pas de wijzigingen toe op de originele versie
         run: |
           echo "$PATCH  profiel.patch" | sha256sum -c
@@ -50,6 +50,8 @@ jobs:
             echo "$route OK"
           done
           mkdir screens
+          # Open de pagina per formaat opnieuw. Bij een resize kan Chrome de vorige afbeelding annuleren.
+          sed -i '/await page.emulateMedia({ colorScheme/a\    await page.reload()\n    await page.evaluate(() => document.fonts.ready)' "$RUNNER_TEMP/controle.cjs"
           node "$RUNNER_TEMP/controle.cjs"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
@@ -59,7 +61,7 @@ jobs:
           retention-days: 1
   wijzigingsvoorstel:
     needs: test
-    if: github.event.before == '5d296259abbd2b7fbbd4539956a88a56443ad8b7' && github.repository == 'Almoustafa12/stage-blogs'
+    if: github.event.before == 'c811564e6eaa5ff2fb4418ac1ca3c69062815c8b' && github.repository == 'Almoustafa12/stage-blogs'
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -67,7 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 5
+          fetch-depth: 6
       - name: Zet alleen de geteste code op een nieuwe branch
         run: |
           echo "$PATCH  profiel.patch" | sha256sum -c
