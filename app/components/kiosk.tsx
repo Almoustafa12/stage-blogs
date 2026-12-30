@@ -6,8 +6,8 @@ import { TagRow, TocList, TopBar } from './lists'
 
 // De startpagina: de kiosk met alle nummers, week 1 eerst.
 export function Kiosk() {
-  let posts = getBlogPosts()
-  let { small, big } = mastParts()
+  const posts = getBlogPosts()
+  const { small, big } = mastParts()
 
   return (
     <div id="pg" className="pg pg--kiosk" data-page="kiosk">
@@ -31,7 +31,7 @@ export function Kiosk() {
           {SITE.intro}
           <br />
           <a className="intro-more" href="/over">
-          → Meer over mij 
+            → Meer over mij
           </a>
         </p>
       </section>
@@ -39,7 +39,7 @@ export function Kiosk() {
       <section className="rack" id="weken" aria-labelledby="rack-h">
         <div className="rack-head">
           <h2 id="rack-h" className="sec-h">
-           Alle weken
+            Alle weken
           </h2>
           <div className="rack-btns">
             <button type="button" className="rack-btn" data-rack-prev="" aria-label="Vorig nummer">

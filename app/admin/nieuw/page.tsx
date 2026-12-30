@@ -1,3 +1,4 @@
+import { weekTitle } from 'app/site'
 import { requireAdmin } from 'lib/admin/session'
 import { getStore } from 'lib/admin/store'
 import { usedTags } from 'lib/admin/format'
@@ -7,13 +8,15 @@ export default async function NewPostPage() {
   await requireAdmin()
   let next = 1
   let knownTags: string[] = []
-  let store = getStore()
+  const store = getStore()
   if (store) {
     try {
-      let posts = await store.list()
+      const posts = await store.list()
       next = (posts[posts.length - 1]?.week || 0) + 1
       knownTags = usedTags(posts)
-    } catch {}
+    } catch {
+      // Ook zonder de vorige weken kan ik het formulier al invullen.
+    }
   }
 
   return (
@@ -22,7 +25,10 @@ export default async function NewPostPage() {
         Terug naar het overzicht
       </a>
       <h1 className="adm-h1">Nieuwe week</h1>
-      <PostForm knownTags={knownTags} initial={{ week: String(next), title: `Week ${next} bij Nexu`, date: '', tags: '', text: '' }} />
+      <PostForm
+        knownTags={knownTags}
+        initial={{ week: String(next), title: weekTitle(next), date: '', tags: '', text: '' }}
+      />
     </main>
   )
 }

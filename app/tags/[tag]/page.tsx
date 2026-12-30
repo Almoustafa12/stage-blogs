@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { getTags, postsWithTag } from 'app/blog/utils'
+import { getBlogPosts, getTags, postsWithTag } from 'app/blog/utils'
 import { Colofon } from 'app/components/magazine'
 import { TagRow, TocList, TopBar } from 'app/components/lists'
 
@@ -10,8 +10,8 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props) {
-  let { tag: slug } = await params
-  let tag = getTags().find((t) => t.slug === slug)
+  const { tag: slug } = await params
+  const tag = getTags().find((item) => item.slug === slug)
   if (!tag) return
   return {
     title: tag.name,
@@ -22,11 +22,12 @@ export async function generateMetadata({ params }: Props) {
 
 // Alle blogs met één tag, bv. /tags/code
 export default async function TagPage({ params }: Props) {
-  let { tag: slug } = await params
-  let tags = getTags()
-  let tag = tags.find((t) => t.slug === slug)
+  const { tag: slug } = await params
+  const allPosts = getBlogPosts()
+  const tags = getTags(allPosts)
+  const tag = tags.find((item) => item.slug === slug)
   if (!tag) notFound()
-  let posts = postsWithTag(slug)
+  const posts = postsWithTag(slug, allPosts)
 
   return (
     <div id="pg" className="pg pg--list" data-page="list">

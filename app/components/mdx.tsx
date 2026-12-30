@@ -8,12 +8,14 @@ import { SITE } from 'app/site'
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties
 
+type WithChildren = { children?: ReactNode }
+
 // Alle tekst uit een stuk JSX, zonder opmaak.
 function textOf(node: ReactNode): string {
   if (node == null || typeof node === 'boolean') return ''
   if (typeof node === 'string' || typeof node === 'number') return String(node)
   if (Array.isArray(node)) return node.map(textOf).join('')
-  if (React.isValidElement(node)) return textOf((node.props as any).children)
+  if (React.isValidElement<WithChildren>(node)) return textOf(node.props.children)
   return ''
 }
 
@@ -21,40 +23,43 @@ function textOf(node: ReactNode): string {
 function listItems(children: ReactNode): React.ReactElement[] {
   let found: React.ReactElement[] = []
   React.Children.forEach(children, (child) => {
-    if (!React.isValidElement(child) || found.length) return
-    let props = child.props as any
-    let kids = React.Children.toArray(props.children).filter(React.isValidElement)
+    if (!React.isValidElement<WithChildren>(child) || found.length) return
+    const props = child.props
+    const kids = React.Children.toArray(props.children).filter(
+      (kid): kid is React.ReactElement => React.isValidElement(kid)
+    )
     if (child.type === 'li') return
-    if (kids.some((k: any) => k.type === 'li')) found = kids as React.ReactElement[]
+    if (kids.some((kid) => kid.type === 'li')) found = kids
     else found = listItems(props.children)
   })
   return found
 }
 
-// Een losse lijst-item: soms zit de tekst nog in een <p>.
+// Een lijstitem: soms zit de tekst nog in een <p>.
 function itemContent(li: React.ReactElement): ReactNode {
-  let kids = React.Children.toArray((li.props as any).children)
-  if (kids.length === 1 && React.isValidElement(kids[0]) && (kids[0] as any).type === 'p') {
-    return (kids[0].props as any).children
+  const { children } = li.props as WithChildren
+  const kids = React.Children.toArray(children)
+  if (kids.length === 1 && React.isValidElement<WithChildren>(kids[0]) && kids[0].type === 'p') {
+    return kids[0].props.children
   }
-  return (li.props as any).children
+  return children
 }
 
 // "Eerste zin. De rest." -> [eerste zin, rest]
 function firstSentence(content: ReactNode): [ReactNode, ReactNode] {
   if (typeof content !== 'string') return [content, null]
-  let m = content.match(/^(.+?[.!?])\s+(.+)$/s)
-  return m ? [m[1], m[2]] : [content, null]
+  const match = content.match(/^(.+?[.!?])\s+(.+)$/s)
+  return match ? [match[1], match[2]] : [content, null]
 }
 
 // "**Apotheek bestelt** in de webshop" -> ["Apotheek bestelt", "in de webshop"]
 function strongHead(content: ReactNode): [ReactNode, ReactNode] {
-  let kids = React.Children.toArray(content)
-  let first = kids[0]
-  if (React.isValidElement(first) && ((first as any).type === 'strong' || (first as any).type === Strong)) {
-    let rest = kids.slice(1)
-    let restText = textOf(rest).trim()
-    return [(first.props as any).children, restText ? restText : null]
+  const kids = React.Children.toArray(content)
+  const first = kids[0]
+  if (React.isValidElement<WithChildren>(first) && (first.type === 'strong' || first.type === Strong)) {
+    const rest = kids.slice(1)
+    const restText = textOf(rest).trim()
+    return [first.props.children, restText ? restText : null]
   }
   return [content, null]
 }
@@ -63,7 +68,7 @@ function strongHead(content: ReactNode): [ReactNode, ReactNode] {
 
 // ## Tussenkop
 function H2({ children }) {
-  let id = slugify(textOf(children))
+  const id = slugify(textOf(children))
   return (
     <h2 id={id} className="tk">
       <a href={`#${id}`}>{children}</a>
@@ -72,7 +77,7 @@ function H2({ children }) {
 }
 
 function H3({ children }) {
-  let id = slugify(textOf(children))
+  const id = slugify(textOf(children))
   return (
     <h3 id={id} className="tk3">
       {children}
@@ -101,7 +106,7 @@ function List({ children }) {
 
 // <Bon> met een lijst erin: een leveringsbon waarop elk punt wordt afgevinkt als je scrolt.
 function Bon({ titel = 'Leveringsbon', children }: { titel?: string; children?: ReactNode }) {
-  let items = listItems(children)
+  const items = listItems(children)
   return (
     <figure className="bon" data-bon="" style={vars({ '--n': items.length })}>
       <div className="bon-paper">
@@ -113,7 +118,7 @@ function Bon({ titel = 'Leveringsbon', children }: { titel?: string; children?: 
         </figcaption>
         <ol className="bon-list">
           {items.map((li, i) => {
-            let [first, rest] = firstSentence(itemContent(li))
+            const [first, rest] = firstSentence(itemContent(li))
             return (
               <li className="bon-item" key={i} style={vars({ '--i': i })}>
                 <span className="bon-box" aria-hidden="true">
@@ -131,7 +136,7 @@ function Bon({ titel = 'Leveringsbon', children }: { titel?: string; children?: 
         </ol>
         <p className="bon-foot" aria-hidden="true">
           <span>Afgetekend</span>
-          <span className="bon-sign">{SITE.author.split(' ')[0]}</span>
+          <span className="bon-sign">{SITE.firstName}</span>
         </p>
       </div>
     </figure>
@@ -144,7 +149,7 @@ function OrderedList({ children }) {
 
 // <Route titel="..."> met een lijst erin: een tijdlijn die zich tekent als je scrolt.
 function Route({ titel, children }: { titel?: string; children?: ReactNode }) {
-  let items = listItems(children)
+  const items = listItems(children)
   return (
     <figure className="route" data-route style={vars({ '--n': items.length })}>
       {titel && <figcaption className="route-cap">{titel}</figcaption>}
@@ -160,7 +165,7 @@ function Route({ titel, children }: { titel?: string; children?: ReactNode }) {
         </span>
         <ol className="route-list">
           {items.map((li, i) => {
-            let [name, sub] = strongHead(itemContent(li))
+            const [name, sub] = strongHead(itemContent(li))
             return (
               <li className="route-stop" style={vars({ '--i': i })} key={i}>
                 <span className="route-dot" aria-hidden="true">
@@ -179,9 +184,9 @@ function Route({ titel, children }: { titel?: string; children?: ReactNode }) {
 
 // <Getal waarde="29" was="30">uitleg</Getal>: een groot getal dat doortelt.
 function Getal({ waarde, was, children }: { waarde: string | number; was?: string | number; children?: ReactNode }) {
-  let to = String(waarde)
-  let from = was != null ? String(was) : ''
-  let fromDigits = from.padStart(to.length, '0')
+  const to = String(waarde)
+  const from = was != null ? String(was) : ''
+  const fromDigits = from.padStart(to.length, '0')
   return (
     <figure className="stat" data-stat>
       <div className="stat-row">
@@ -246,7 +251,7 @@ function A({ href = '', ...props }) {
 }
 
 function Code({ children, ...props }) {
-  let codeHTML = highlight(children)
+  const codeHTML = highlight(children)
   return <code dangerouslySetInnerHTML={{ __html: codeHTML }} {...props} />
 }
 

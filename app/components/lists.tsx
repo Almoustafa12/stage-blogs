@@ -6,7 +6,7 @@ export function TopBar({ home = false }: { home?: boolean }) {
   return (
     <p className="mh-bar">
       {home ? (
-        <span>Almoustafa</span>
+        <span>{SITE.firstName}</span>
       ) : (
         <a className="mh-link" href="/">
           ← Alle blogs
@@ -24,8 +24,13 @@ export function TopBar({ home = false }: { home?: boolean }) {
   )
 }
 
-// Een rij tags. `active` is de tag van de pagina waar je op staat; "Alle" brengt je terug naar alle blogs.
-export function TagRow({ tags, active, all = true }: { tags: Tag[]; active?: string; all?: boolean }) {
+type TagRowProps = {
+  tags: Tag[]
+  active?: string
+  all?: boolean
+}
+
+export function TagRow({ tags, active, all = true }: TagRowProps) {
   if (!tags.length) return null
   return (
     <ul className="tags" aria-label="Onderwerpen">
@@ -50,28 +55,27 @@ export function TagRow({ tags, active, all = true }: { tags: Tag[]; active?: str
 
 // De tags van één blog (zonder aantallen).
 export function PostTags({ post }: { post: Post }) {
-  let tags = post.metadata.tags.map((name) => ({ name, slug: slugify(name), count: 0 }))
+  const tags = post.metadata.tags.map((name) => ({ name, slug: slugify(name), count: 0 }))
   return <TagRow tags={tags} all={false} />
 }
 
-// De inhoudstafel: een rij per blog, met nummer, datum, leestijd, tags, titel en een stukje tekst.
 export function TocList({ posts }: { posts: Post[] }) {
   return (
     <ol className="toc-list">
-      {posts.map((post) => (
-        <li key={post.slug} style={weekStyle(post.metadata.week)}>
-          <a className="toc-a" href={`/blog/${post.slug}`} data-slug={post.slug}>
+      {posts.map(({ slug, metadata }) => (
+        <li key={slug} style={weekStyle(metadata.week)}>
+          <a className="toc-a" href={`/blog/${slug}`} data-slug={slug}>
             <span className="toc-n" aria-hidden="true">
-              {post.metadata.week}
+              {metadata.week}
             </span>
             <span className="toc-main">
               <span className="toc-meta">
-                {post.metadata.publishedAt && <span>{formatDate(post.metadata.publishedAt)}</span>}
-                <span>{post.metadata.readingMinutes} min lezen</span>
-                {post.metadata.tags.length > 0 && <span className="toc-tags">{post.metadata.tags.join(' · ')}</span>}
+                {metadata.publishedAt && <span>{formatDate(metadata.publishedAt)}</span>}
+                <span>{metadata.readingMinutes} min lezen</span>
+                {metadata.tags.length > 0 && <span className="toc-tags">{metadata.tags.join(' · ')}</span>}
               </span>
-              <span className="toc-title">{post.metadata.title}</span>
-              <span className="toc-ex">{post.metadata.excerpt}</span>
+              <span className="toc-title">{metadata.title}</span>
+              <span className="toc-ex">{metadata.excerpt}</span>
             </span>
           </a>
         </li>

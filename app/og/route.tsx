@@ -8,14 +8,14 @@ import { SITE, mastParts } from 'app/site'
 // /og            -> de kiosk
 // /og?week=2     -> de cover van nummer 2
 export async function GET(request: Request) {
-  let url = new URL(request.url)
-  let week = parseInt(url.searchParams.get('week') || '0', 10) || 0
-  let title = url.searchParams.get('title') || SITE.description
-  let color = week ? weekColor(week) : { bg: '#E9ECE6', ink: '#0F2219' }
-  let { small, big } = mastParts()
+  const url = new URL(request.url)
+  const week = parseInt(url.searchParams.get('week') || '0', 10) || 0
+  const title = url.searchParams.get('title') || SITE.description
+  const color = week ? weekColor(week) : { bg: '#E9ECE6', ink: '#0F2219' }
+  const { small, big } = mastParts()
 
-  let dir = join(process.cwd(), 'app', 'og')
-  let [wide, condensed, semi, italic] = await Promise.all([
+  const dir = join(process.cwd(), 'app', 'og')
+  const [wide, condensed, semi, italic] = await Promise.all([
     readFile(join(dir, 'Anybody-WideBlack.woff')),
     readFile(join(dir, 'Anybody-CondensedBlack.woff')),
     readFile(join(dir, 'Anybody-SemiBold.woff')),

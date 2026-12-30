@@ -1,3 +1,4 @@
+import { weekTitle } from 'app/site'
 import 'server-only'
 import { createHash } from 'node:crypto'
 import { promises as fs } from 'node:fs'
@@ -34,9 +35,17 @@ export type Store = {
 export class StoreError extends Error {}
 
 function toPost(slug: string, raw: string, sha: string): StoredPost {
-  let data = fromMdx(raw)
-  let week = data.week || parseInt(slug.replace(/\D/g, ''), 10)
-  return { slug, sha, week, title: data.title || `Week ${week} bij Nexu`, date: data.date, tags: data.tags, text: data.text }
+  const data = fromMdx(raw)
+  const week = data.week || parseInt(slug.replace(/\D/g, ''), 10)
+  return {
+    slug,
+    sha,
+    week,
+    title: data.title || weekTitle(week),
+    date: data.date,
+    tags: data.tags,
+    text: data.text,
+  }
 }
 
 function sortPosts(posts: StoredPost[]) {
@@ -46,7 +55,7 @@ function sortPosts(posts: StoredPost[]) {
 // ---------- GitHub ----------
 
 function githubStore(): Store {
-  let { token, repo, branch, api } = githubConfig()
+  const { token, repo, branch, api } = githubConfig()
 
   async function call(url: string, init: RequestInit = {}) {
     let res: Response
@@ -72,10 +81,10 @@ function githubStore(): Store {
   }
 
   async function readFile(slug: string) {
-    let res = await call(`/contents/${DIR}/${slug}.mdx?ref=${encodeURIComponent(branch)}`)
+    const res = await call(`/contents/${DIR}/${slug}.mdx?ref=${encodeURIComponent(branch)}`)
     if (res.status === 404) return null
     if (!res.ok) throw new StoreError(`GitHub gaf een fout (${res.status}) bij het lezen van ${slug}.`)
-    let file = await res.json()
+    const file = await res.json()
     return toPost(slug, Buffer.from(file.content || '', 'base64').toString('utf8'), file.sha)
   }
 
@@ -84,21 +93,21 @@ function githubStore(): Store {
     label: `GitHub: ${repo} (${branch})`,
 
     async list() {
-      let res = await call(`/contents/${DIR}?ref=${encodeURIComponent(branch)}`)
+      const res = await call(`/contents/${DIR}?ref=${encodeURIComponent(branch)}`)
       if (res.status === 404) throw new StoreError('De map met blogs is niet gevonden. Controleer GITHUB_REPO en GITHUB_BRANCH.')
       if (!res.ok) throw new StoreError(`GitHub gaf een fout (${res.status}) bij het ophalen van de blogs.`)
-      let files: { name: string; type: string }[] = await res.json()
-      let slugs = files
+      const files: { name: string; type: string }[] = await res.json()
+      const slugs = files
         .filter((f) => f.type === 'file' && /^week-\d{1,2}\.mdx$/.test(f.name))
         .map((f) => f.name.replace(/\.mdx$/, ''))
-      let posts = await Promise.all(slugs.map(readFile))
+      const posts = await Promise.all(slugs.map(readFile))
       return sortPosts(posts.filter((p): p is StoredPost => Boolean(p)))
     },
 
     get: readFile,
 
     async save(slug, content, sha, message) {
-      let res = await call(`/contents/${DIR}/${slug}.mdx`, {
+      const res = await call(`/contents/${DIR}/${slug}.mdx`, {
         method: 'PUT',
         body: JSON.stringify({
           message,
@@ -114,7 +123,7 @@ function githubStore(): Store {
     },
 
     async remove(slug, sha, message) {
-      let res = await call(`/contents/${DIR}/${slug}.mdx`, {
+      const res = await call(`/contents/${DIR}/${slug}.mdx`, {
         method: 'DELETE',
         body: JSON.stringify({ message, branch, sha }),
       })
@@ -130,14 +139,14 @@ function githubStore(): Store {
 // ---------- lokaal (alleen tijdens pnpm dev) ----------
 
 function localStore(): Store {
-  let dir = path.join(process.cwd(), DIR)
-  let hash = (text: string) => createHash('sha1').update(text).digest('hex')
-  let file = (slug: string) => path.join(dir, `${slug}.mdx`)
+  const dir = path.join(process.cwd(), DIR)
+  const hash = (text: string) => createHash('sha1').update(text).digest('hex')
+  const file = (slug: string) => path.join(dir, `${slug}.mdx`)
 
   async function readFile(slug: string) {
     if (!isPostSlug(slug)) return null
     try {
-      let raw = await fs.readFile(file(slug), 'utf8')
+      const raw = await fs.readFile(file(slug), 'utf8')
       return toPost(slug, raw, hash(raw))
     } catch {
       return null
@@ -149,16 +158,16 @@ function localStore(): Store {
     label: 'Lokaal: app/blog/posts',
 
     async list() {
-      let names = await fs.readdir(dir)
-      let slugs = names.filter((n) => /^week-\d{1,2}\.mdx$/.test(n)).map((n) => n.replace(/\.mdx$/, ''))
-      let posts = await Promise.all(slugs.map(readFile))
+      const names = await fs.readdir(dir)
+      const slugs = names.filter((n) => /^week-\d{1,2}\.mdx$/.test(n)).map((n) => n.replace(/\.mdx$/, ''))
+      const posts = await Promise.all(slugs.map(readFile))
       return sortPosts(posts.filter((p): p is StoredPost => Boolean(p)))
     },
 
     get: readFile,
 
     async save(slug, content, sha) {
-      let current = await readFile(slug)
+      const current = await readFile(slug)
       if (sha === null && current) throw new StoreError('Deze week bestaat al.')
       if (sha !== null && current && current.sha !== sha) {
         throw new StoreError('Deze week is intussen ergens anders aangepast. Ga terug en open hem opnieuw.')
@@ -167,7 +176,7 @@ function localStore(): Store {
     },
 
     async remove(slug, sha) {
-      let current = await readFile(slug)
+      const current = await readFile(slug)
       if (!current) return
       if (current.sha !== sha) throw new StoreError('Deze week is intussen ergens anders aangepast. Laad de pagina opnieuw.')
       await fs.unlink(file(slug))

@@ -1,5 +1,5 @@
 import { baseUrl } from 'app/sitemap'
-import { getBlogPosts } from 'app/blog/utils'
+import { getBlogPosts, type Post } from 'app/blog/utils'
 import { SITE } from 'app/site'
 
 function escapeXml(text: string) {
@@ -9,27 +9,21 @@ function escapeXml(text: string) {
     .replace(/>/g, '&gt;')
 }
 
-export async function GET() {
-  let allBlogs = await getBlogPosts()
+function rssItem({ slug, metadata }: Post) {
+  const { title, summary, publishedAt } = metadata
+  const date = publishedAt ? `<pubDate>${new Date(publishedAt).toUTCString()}</pubDate>` : ''
 
-  const itemsXml = allBlogs
-    .slice()
-    .reverse()
-    .map(
-      (post) =>
-        `<item>
-          <title>${escapeXml(post.metadata.title)}</title>
-          <link>${baseUrl}/blog/${post.slug}</link>
-          <description>${escapeXml(post.metadata.summary || '')}</description>${
-            post.metadata.publishedAt
-              ? `
-          <pubDate>${new Date(post.metadata.publishedAt).toUTCString()}</pubDate>`
-              : ''
-          }
+  return `<item>
+          <title>${escapeXml(title)}</title>
+          <link>${baseUrl}/blog/${slug}</link>
+          <description>${escapeXml(summary)}</description>
+          ${date}
         </item>`
-    )
-    .join('\n')
+}
 
+export function GET() {
+  // Op de site staat week 1 vooraan, in de feed de nieuwste week.
+  const itemsXml = getBlogPosts().reverse().map(rssItem).join('\n')
   const rssFeed = `<?xml version="1.0" encoding="UTF-8" ?>
   <rss version="2.0">
     <channel>

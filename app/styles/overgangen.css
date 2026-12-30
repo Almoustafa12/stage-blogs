@@ -1,0 +1,43 @@
+/* ==========================================================================
+   Overgangen tussen pagina's (cover vliegt open)
+   ========================================================================== */
+
+@view-transition {
+  navigation: auto;
+}
+
+.pg--feature .op-front .cv {
+  view-transition-name: cover;
+}
+
+::view-transition-group(cover) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(cover),
+::view-transition-new(cover) {
+  height: 100%;
+  object-fit: cover;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .op-hint .arrow {
+    animation: none;
+  }
+}

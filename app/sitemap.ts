@@ -5,17 +5,19 @@ export const baseUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : 'http://localhost:3000'
 
-export default async function sitemap() {
-  let blogs = getBlogPosts().map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
-    lastModified:
-      post.metadata.publishedAt || new Date().toISOString().split('T')[0],
-  }))
-
-  let routes = ['', '/blog', '/over', ...getTags().map((tag) => `/tags/${tag.slug}`)].map((route) => ({
+export default function sitemap() {
+  const posts = getBlogPosts()
+  const today = new Date().toISOString().split('T')[0]
+  const tagPages = getTags(posts).map((tag) => `/tags/${tag.slug}`)
+  const pages = ['', '/blog', '/over', ...tagPages].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date().toISOString().split('T')[0],
+    lastModified: today,
   }))
 
-  return [...routes, ...blogs]
+  const blogs = posts.map((post) => ({
+    url: `${baseUrl}/blog/${post.slug}`,
+    lastModified: post.metadata.publishedAt || today,
+  }))
+
+  return [...pages, ...blogs]
 }

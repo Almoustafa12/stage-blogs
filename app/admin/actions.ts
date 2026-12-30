@@ -22,21 +22,21 @@ export type SaveState = { error?: string; values?: FormValues }
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function clientKey() {
-  let h = await headers()
+  const h = await headers()
   return (h.get('x-forwarded-for')?.split(',')[0] || h.get('x-real-ip') || 'onbekend').trim()
 }
 
 export async function login(_: LoginState, formData: FormData): Promise<LoginState> {
-  let config = adminConfig()
+  const config = adminConfig()
   if (!config.ready) return { error: 'Het beheer is nog niet ingesteld. Volg de stappen onder "Beheer" in de README.' }
 
-  let key = await clientKey()
+  const key = await clientKey()
   if (isBlocked(key)) return { error: 'Te veel mislukte pogingen. Probeer het over 15 minuten opnieuw.' }
 
-  let password = String(formData.get('password') || '')
-  let code = String(formData.get('code') || '')
-  let passwordOk = await verifyPassword(password, config.passwordHash).catch(() => false)
-  let codeOk = verifyTotp(code, config.totpSecret)
+  const password = String(formData.get('password') || '')
+  const code = String(formData.get('code') || '')
+  const passwordOk = await verifyPassword(password, config.passwordHash).catch(() => false)
+  const codeOk = verifyTotp(code, config.totpSecret)
 
   if (!passwordOk || !codeOk) {
     registerFailure(key)
@@ -66,23 +66,23 @@ function valuesFrom(formData: FormData): FormValues {
 
 export async function savePost(_: SaveState, formData: FormData): Promise<SaveState> {
   await requireAdmin()
-  let values = valuesFrom(formData)
-  let store = getStore()
+  const values = valuesFrom(formData)
+  const store = getStore()
   if (!store) return { error: 'Opslaan kan nog niet: koppel eerst GitHub (README, onder "Beheer").', values }
 
-  let checked = validatePost(values)
+  const checked = validatePost(values)
   if ('error' in checked) return { error: checked.error, values }
-  let { post } = checked
+  const { post } = checked
 
-  let slug = `week-${post.week}`
-  let original = String(formData.get('slug') || '')
-  let editing = isPostSlug(original)
+  const slug = `week-${post.week}`
+  const original = String(formData.get('slug') || '')
+  const editing = isPostSlug(original)
   if (editing && original !== slug) {
     return { error: 'Het weeknummer van een bestaande week kan je niet veranderen.', values }
   }
 
   // Eerst controleren of de blog goed verwerkt kan worden, zodat de site nooit kapot gaat.
-  let content = toMdx(post)
+  const content = toMdx(post)
   try {
     await serialize(content, { parseFrontmatter: true })
   } catch {
@@ -108,9 +108,9 @@ export async function savePost(_: SaveState, formData: FormData): Promise<SaveSt
 
 export async function deletePost(formData: FormData) {
   await requireAdmin()
-  let slug = String(formData.get('slug') || '')
-  let sha = String(formData.get('sha') || '')
-  let store = getStore()
+  const slug = String(formData.get('slug') || '')
+  const sha = String(formData.get('sha') || '')
+  const store = getStore()
   if (!store || !isPostSlug(slug)) redirect('/admin?fout=verwijderen')
 
   let failed = false

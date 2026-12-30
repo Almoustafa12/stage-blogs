@@ -1,0 +1,35 @@
+/* ==========================================================================
+   404
+   ========================================================================== */
+
+.nf {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 40rem;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 40px var(--gutter);
+}
+
+.nf-k {
+  margin: 0;
+  font: 650 0.85rem/1.2 var(--display);
+  color: var(--muted);
+}
+
+.nf-h {
+  margin: 8px 0 12px;
+  font: 800 clamp(2.4rem, 8vw, 4rem) / 0.92 var(--display);
+  font-stretch: 68%;
+}
+
+.nf-p {
+  margin: 0 0 18px;
+}
+
+.nf-a {
+  font: 700 1rem/1 var(--display);
+  text-decoration: none;
+  color: var(--ink);
+}

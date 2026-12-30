@@ -1,44 +1,28 @@
 'use client'
 
+import { textBlocks } from 'lib/admin/blocks'
+import { weekTitle } from 'app/site'
 import { useActionState, useState } from 'react'
 import { savePost, type FormValues, type SaveState } from './actions'
 
 // Voorbeeld zoals het op de site komt: alinea's en opsommingen.
 function Preview({ title, tags, text }: { title: string; tags: string[]; text: string }) {
-  let blocks: { kind: 'p' | 'ul'; lines: string[] }[] = []
-  for (let raw of text.replace(/\r\n?/g, '\n').split('\n')) {
-    let line = raw.trim()
-    if (!line) {
-      blocks.push({ kind: 'p', lines: [] })
-      continue
-    }
-    let item = line.match(/^[-•*]\s+(.+)$/)
-    let last = blocks[blocks.length - 1]
-    if (item) {
-      if (last && last.kind === 'ul') last.lines.push(item[1])
-      else blocks.push({ kind: 'ul', lines: [item[1]] })
-    } else {
-      blocks.push({ kind: 'p', lines: [line] })
-    }
-  }
   return (
     <div className="adm-preview">
       <p className="adm-preview-label">Voorbeeld</p>
       <h3 className="adm-preview-title">{title}</h3>
       {tags.length > 0 && <p className="adm-preview-tags">{tags.join(' · ')}</p>}
-      {blocks
-        .filter((b) => b.lines.length)
-        .map((b, i) =>
-          b.kind === 'ul' ? (
-            <ul key={i}>
-              {b.lines.map((l, j) => (
-                <li key={j}>{l}</li>
-              ))}
-            </ul>
-          ) : (
-            <p key={i}>{b.lines[0]}</p>
-          )
-        )}
+      {textBlocks(text).map((block, index) =>
+        block.kind === 'ul' ? (
+          <ul key={index}>
+            {block.lines.map((line, itemIndex) => (
+              <li key={itemIndex}>{line}</li>
+            ))}
+          </ul>
+        ) : (
+          <p key={index}>{block.lines[0]}</p>
+        )
+      )}
     </div>
   )
 }
@@ -52,16 +36,17 @@ const splitTags = (value: string) =>
     .filter(Boolean)
 
 export function PostForm({ initial, slug, sha, knownTags = [] }: Props) {
-  let [state, action, pending] = useActionState<SaveState, FormData>(savePost, {})
-  let editing = Boolean(slug)
-  let [week, setWeek] = useState(initial.week)
-  let [title, setTitle] = useState(initial.title)
-  let [titleTouched, setTitleTouched] = useState(editing)
-  let [date, setDate] = useState(initial.date)
-  let [text, setText] = useState(initial.text)
-  let [tags, setTags] = useState(initial.tags)
-  let chosen = splitTags(tags).map((tag) => tag.toLowerCase())
-  let suggestions = knownTags.filter((tag) => !chosen.includes(tag.toLowerCase()))
+  const [state, action, pending] = useActionState<SaveState, FormData>(savePost, {})
+  const editing = Boolean(slug)
+  const [week, setWeek] = useState(initial.week)
+  const [title, setTitle] = useState(initial.title)
+  const [titleTouched, setTitleTouched] = useState(editing)
+  const [date, setDate] = useState(initial.date)
+  const [text, setText] = useState(initial.text)
+  const [tags, setTags] = useState(initial.tags)
+  const selectedTags = splitTags(tags)
+  const chosen = selectedTags.map((tag) => tag.toLowerCase())
+  const suggestions = knownTags.filter((tag) => !chosen.includes(tag.toLowerCase()))
 
   return (
     <form action={action} className="adm-form adm-editor">
@@ -82,7 +67,7 @@ export function PostForm({ initial, slug, sha, knownTags = [] }: Props) {
             value={week}
             onChange={(e) => {
               setWeek(e.target.value)
-              if (!titleTouched) setTitle(`Week ${e.target.value} bij Nexu`)
+              if (!titleTouched) setTitle(weekTitle(e.target.value))
             }}
           />
         </label>
@@ -126,7 +111,7 @@ export function PostForm({ initial, slug, sha, knownTags = [] }: Props) {
               type="button"
               key={tag}
               className="adm-tag"
-              onClick={() => setTags([...splitTags(tags), tag].join(', '))}
+              onClick={() => setTags([...selectedTags, tag].join(', '))}
             >
               + {tag}
             </button>
@@ -136,7 +121,15 @@ export function PostForm({ initial, slug, sha, knownTags = [] }: Props) {
 
       <label className="adm-field" htmlFor="text">
         <span>Tekst</span>
-        <textarea id="text" name="text" rows={16} maxLength={20000} required value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea
+          id="text"
+          name="text"
+          rows={16}
+          maxLength={20000}
+          required
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
       </label>
       <p className="adm-help">Elke nieuwe regel wordt een nieuwe alinea. Begin een regel met - voor een opsomming.</p>
 
@@ -155,7 +148,7 @@ export function PostForm({ initial, slug, sha, knownTags = [] }: Props) {
         </a>
       </div>
 
-      <Preview title={title} tags={splitTags(tags)} text={text} />
+      <Preview title={title} tags={selectedTags} text={text} />
     </form>
   )
 }

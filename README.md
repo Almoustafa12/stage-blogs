@@ -1,10 +1,10 @@
-# De Stagiair
+# Stageblog bij Nexu
 
 Mijn stageblog: elke week een nieuwe blog, met een eigen cover (Week 1, Week 2, ...).
 
 - Op de startpagina (de kiosk) staan alle nummers in een rek, week 1 eerst. Op een telefoon swipe je erdoor.
 - Tik je op een cover, dan vliegt die naar het scherm. Scroll je, dan slaat de cover open en begint het artikel.
-- Gemaakt met Next.js en MDX, gehost op Vercel. Alleen wie de GitHub-repo mag aanpassen, kan een week toevoegen.
+- Gemaakt met Next.js en MDX, gehost op Vercel. Ik voeg weken toe via het beheer of rechtstreeks in de repository.
 
 ## Een nieuwe week toevoegen
 
@@ -96,6 +96,7 @@ Tags vul je in bij "Tags (komma ertussen)". Onder het veld staan de tags die je 
 
 De naam van de site, je naam en de inleiding staan in `app/site.ts`.
 De tekst van de pagina Over mij staat daar ook, in `ABOUT`.
+Mijn portret staat in `public/almoustafa.jpg`. De pagina importeert die foto rechtstreeks.
 
 ## Adressen
 
@@ -125,7 +126,10 @@ Open daarna http://localhost:3000.
 - `app/over/page.tsx`: de pagina Over mij
 - `app/components/mdx.tsx`: hoe de tekst van een blog wordt opgemaakt
 - `public/mag.js`: alle beweging (naam die uitrekt, rek met covers, cover die opengaat)
-- `app/global.css`: alle opmaak
+- `app/global.css` laadt de stijlen uit `app/styles` in volgorde
+- `app/over/over.css` bevat de opmaak van mijn profiel en foto
+- `lib/post-text.ts` leest de gegevens en tags bovenaan een blog
+- `lib/admin/blocks.ts` verdeelt de tekst van het formulier in alinea’s en lijsten
 - `app/blog/utils.ts`: de kleuren per week, het inlezen van de blogs en de tags
 - `app/og/route.tsx`: het beeld dat je ziet als je een link deelt
 - `app/fonts`: de lettertypes Anybody en Newsreader (vrije licentie, OFL)

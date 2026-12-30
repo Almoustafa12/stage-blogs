@@ -1,0 +1,574 @@
+/* ==========================================================================
+   Artikel
+   ========================================================================== */
+
+.prog {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+}
+
+.prog span {
+  display: block;
+  height: 100%;
+  background: var(--acc);
+  transform: scaleX(var(--read, 0));
+  transform-origin: 0 50%;
+}
+
+/* balk bovenaan */
+.tb {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: calc(var(--bar) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) var(--gutter) 0;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: 0 1px 0 var(--line);
+  color: var(--ink);
+  font: 650 0.86rem/1 var(--display);
+  font-stretch: 100%;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
+}
+
+@media (max-width: 899px) {
+  .motion .tb:not(.is-solid) {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    color: var(--c-ink);
+  }
+}
+
+.tb-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tb-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.tb.is-solid .tb-title {
+  opacity: 0.85;
+  transform: none;
+}
+
+.tb-n {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* --- de opener: cover + eerste bladzijde --- */
+.op {
+  position: relative;
+}
+
+.op-page {
+  position: relative;
+}
+
+.opt {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--paper);
+  container-type: inline-size;
+}
+
+.opt-band {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: calc(var(--bar) + 26px) var(--gutter) 22px;
+  background: var(--c);
+  color: var(--c-ink);
+}
+
+.opt-num {
+  position: absolute;
+  right: -3%;
+  top: calc(var(--bar) + 1%);
+  font-size: min(70cqi, 46svh);
+  font-weight: 900;
+  font-stretch: 50%;
+  line-height: 0.74;
+  color: transparent;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--c-ink) 30%, transparent);
+  pointer-events: none;
+}
+
+html:not(.motion) .opt-num {
+  display: none;
+}
+
+.opt-meta,
+.opt-h,
+.opt-by {
+  position: relative;
+}
+
+.opt-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font: 650 0.82rem/1.2 var(--display);
+  font-stretch: 100%;
+}
+
+.opt-h {
+  margin: 0;
+  font: 800 clamp(3rem, 16cqi, 7.4rem) / 0.86 var(--display);
+  font-stretch: 80%;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.opt-by {
+  margin: 0;
+  font: 650 0.9rem/1.3 var(--display);
+  font-stretch: 100%;
+}
+
+.opt-rest {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 22px var(--gutter) 28px;
+}
+
+.opt-lead p {
+  max-width: 26em;
+  margin: 0;
+  font-size: clamp(1.3rem, 5.6cqi, 1.75rem);
+  line-height: 1.32;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+
+.opt-toc p {
+  margin: 0 0 10px;
+  font: 650 0.8rem/1.2 var(--display);
+  font-stretch: 100%;
+  color: var(--muted);
+}
+
+.opt-toc ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opt-toc a {
+  display: inline-block;
+  padding: 7px 13px 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font: 650 0.84rem/1.1 var(--display);
+  font-stretch: 96%;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.opt-toc a:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* binnenkant van de cover */
+.opb {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  padding: calc(var(--bar) + 20px) 8% 8%;
+  background: color-mix(in srgb, var(--c) 78%, #000);
+  color: var(--c-ink);
+  font-family: var(--display);
+  container-type: inline-size;
+}
+
+.opb-note {
+  max-width: 22em;
+  margin: 22px 0 0;
+  font: 400 1rem/1.45 var(--text);
+  opacity: 0.85;
+}
+
+.opb-num {
+  position: absolute;
+  right: 5%;
+  bottom: -6%;
+  font-size: 70cqi;
+  font-weight: 900;
+  font-stretch: 50%;
+  line-height: 0.74;
+  opacity: 0.14;
+}
+
+.op-hint {
+  display: none;
+}
+
+/* zonder animatie (of zonder JavaScript): gewoon de eerste bladzijde */
+html:not(.motion) .op-leaf {
+  display: none;
+}
+
+/* met animatie: de cover ligt bovenop en slaat open als je scrolt */
+.motion .op {
+  height: 200vh;
+  height: 200svh;
+}
+
+.motion .op-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  perspective: 1700px;
+}
+
+.motion .op-book {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.motion .op-page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.motion .op-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(var(--shadow), 0.55), rgba(var(--shadow), 0.12) 45%, transparent 75%);
+  opacity: calc((1 - var(--open, 0)) * min(1, var(--open, 0) * 8));
+}
+
+.motion .opt {
+  height: 100%;
+}
+
+.motion .opt-band {
+  flex: 1 1 auto;
+  min-height: 44%;
+}
+
+.motion .opt-rest {
+  flex: 0 0 auto;
+}
+
+.motion .op-leaf {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--open, 0) * -180deg));
+}
+
+.op-front,
+.op-back {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.op-back {
+  transform: rotateY(180deg);
+}
+
+.op-front .cv {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.op-front .cv-in {
+  padding-top: calc(var(--bar) + 2cqi);
+  padding-bottom: calc(4.4cqi + 64px);
+}
+
+.op-front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.5));
+  opacity: calc(var(--open, 0) * 1.6);
+}
+
+.motion .op-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--sticker);
+  color: var(--sticker-ink);
+  font: 750 0.88rem/1 var(--display);
+  font-stretch: 100%;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  transform: translateX(-50%);
+  opacity: calc(1 - var(--open, 0) * 7);
+}
+
+.op.is-open .op-hint {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.op-hint .arrow {
+  animation: nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  50% {
+    transform: rotate(90deg) translateX(4px);
+  }
+}
+
+/* groot scherm: de cover ligt rechts en slaat open tot een dubbele pagina */
+@media (min-width: 900px) {
+  .pg--feature {
+    --ph: min(calc(100svh - 150px), 880px);
+    --pw: calc(var(--ph) * 0.75);
+  }
+
+  .motion .op {
+    height: 220svh;
+  }
+
+  .motion .op-stage {
+    display: grid;
+    place-items: center;
+    padding-top: calc(var(--bar) * 0.6);
+    perspective: 2600px;
+  }
+
+  .motion .op-book {
+    position: relative;
+    inset: auto;
+    width: calc(var(--pw) * 2);
+    height: var(--ph);
+    transform: translateX(calc((var(--open, 0) - 1) * var(--pw) / 2));
+  }
+
+  .motion .op-page,
+  .motion .op-leaf {
+    left: 50%;
+    width: 50%;
+  }
+
+  .motion .op-page {
+    box-shadow: 0 30px 60px -20px rgba(var(--shadow), 0.5);
+  }
+
+  .motion .op-front .cv-in {
+    padding-top: 4.6cqi;
+    padding-bottom: 4.4cqi;
+  }
+
+  .motion .opt-band {
+    min-height: 54%;
+    padding: 7cqi 7cqi 5cqi;
+  }
+
+  .motion .opt-rest {
+    padding: 5cqi 7cqi;
+    gap: 4cqi;
+  }
+
+  .motion .opt-h {
+    font-size: 13.6cqi;
+  }
+
+  .motion .opt-lead p {
+    font-size: 4.3cqi;
+  }
+
+  .motion .opb {
+    padding: 8cqi 8cqi;
+  }
+
+  .motion .op-front .cv {
+    box-shadow: 0 30px 60px -20px rgba(var(--shadow), 0.55);
+  }
+
+  html:not(.motion) .opt-band {
+    padding-left: max(var(--gutter), calc(50vw - 30rem));
+    padding-right: max(var(--gutter), calc(50vw - 30rem));
+  }
+
+  html:not(.motion) .opt-rest {
+    padding-left: max(var(--gutter), calc(50vw - 30rem));
+    padding-right: max(var(--gutter), calc(50vw - 30rem));
+  }
+}
+
+/* --- de tekst --- */
+.ft-body {
+  --tw: 35rem;
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--gutter), 1fr)
+    [wide-start] minmax(0, 6rem)
+    [text-start] min(var(--tw), 100% - 2 * var(--gutter))
+    [text-end] minmax(0, 6rem)
+    [wide-end] minmax(var(--gutter), 1fr)
+    [full-end];
+  padding: 34px 0 8px;
+}
+
+.ft-body > * {
+  grid-column: text;
+}
+
+.ft-body > .route,
+.ft-body > .bon,
+.ft-body > .stat,
+.ft-body > .pq,
+.ft-body > .fig {
+  grid-column: wide;
+}
+
+.ft-body p {
+  margin: 0 0 1.05em;
+  text-wrap: pretty;
+}
+
+.tk {
+  margin: 1.8em 0 0.45em;
+  font: 750 clamp(1.6rem, 6.4vw, 2.2rem) / 1.05 var(--display);
+  font-stretch: 88%;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+  scroll-margin-top: calc(var(--bar) + 20px);
+}
+
+.tk a {
+  text-decoration: none;
+}
+
+.tk3 {
+  margin: 1.6em 0 0.4em;
+  font: 800 1.4rem/1.05 var(--display);
+  font-stretch: 82%;
+}
+
+/* markeerstift */
+.mk {
+  font-weight: 650;
+}
+
+/* lijsten */
+.ls {
+  margin: 0 0 1.2em;
+  padding-left: 1.25em;
+}
+
+.ls li {
+  margin: 0.4em 0;
+  padding-left: 0.25em;
+}
+
+.ls li::marker {
+  color: var(--acc);
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+/* citaat */
+.pq {
+  margin: 0.9em 0 1.5em;
+}
+
+.pq blockquote {
+  margin: 0;
+  font-size: clamp(1.5rem, 6vw, 2.3rem);
+  font-style: italic;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--acc);
+  text-wrap: balance;
+}
+
+.pq blockquote p {
+  margin: 0;
+}
+
+/* ornament */
+.orn {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 1.6em 0;
+}
+
+.orn span {
+  width: 9px;
+  height: 9px;
+  background: var(--acc);
+}
+
+.fig {
+  margin: 1.4em 0 1.8em;
+}
+
+.fig img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.fig figcaption {
+  margin-top: 8px;
+  font: 650 0.82rem/1.35 var(--display);
+  color: var(--muted);
+}

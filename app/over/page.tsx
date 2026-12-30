@@ -1,9 +1,8 @@
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
 import Image from 'next/image'
+import portrait from '../../public/almoustafa.jpg'
 import { ABOUT, SITE } from 'app/site'
-import { Colofon } from 'app/components/magazine'
 import { TopBar } from 'app/components/lists'
+import { Arrow, Colofon } from 'app/components/magazine'
 import './over.css'
 
 export const metadata = {
@@ -12,60 +11,55 @@ export const metadata = {
   alternates: { canonical: '/over' },
 }
 
-// Over mij: een korte cv met de gegevens van mijn stage (tekst in app/site.ts).
 export default function AboutPage() {
-  // Voeg je portret toe in public. Zonder foto blijft de inleiding even breed.
-  const portrait = ['almoustafa.jpg', 'almoustafa.jpeg', 'almoustafa.png', 'almoustafa.webp']
-    .find((file) => existsSync(join(process.cwd(), 'public', file)))
-
   return (
     <div id="pg" className="pg pg--list" data-page="about">
       <header className="mh">
         <TopBar />
       </header>
-      <article className="toc list about" aria-labelledby="about-h">
-        <div className={portrait ? 'about-profile' : undefined}>
+
+      <main className="about">
+        <header className="about-profile">
           <div>
             <p className="list-kicker">Over mij</p>
-            <h1 id="about-h" className="list-h">
-              {SITE.author}
-            </h1>
+            <h1 className="list-h">{SITE.author}</h1>
           </div>
-          {portrait && (
+          <div className="about-photo">
             <Image
-              className="about-portrait"
-              src={`/${portrait}`}
+              src={portrait}
               alt={`Portret van ${SITE.author}`}
-              width={416}
-              height={520}
-              sizes="(max-width: 760px) min(26vw, 144px), clamp(144px, 18vw, 208px)"
+              sizes="(max-width: 640px) 68vw, (max-width: 1200px) 28vw, 340px"
               loading="eager"
             />
-          )}
+          </div>
           <p className="about-intro">{ABOUT.intro}</p>
-        </div>
+        </header>
+
         <dl className="about-facts">
-          {ABOUT.facts.map((fact) => (
-            <div key={fact.label}>
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
+          {ABOUT.facts.map(({ label, value }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
             </div>
           ))}
         </dl>
-        {ABOUT.sections.map((section) => (
-          <section className="about-sec" key={section.title}>
-            <h2 className="about-h">{section.title}</h2>
-            {section.lines.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-          </section>
-        ))}
-        <p className="about-more">
-          <a className="tag" href="/#inhoud">
-            Lees mijn blogs
-          </a>
-        </p>
-      </article>
+
+        <div className="about-sections">
+          {ABOUT.sections.map(({ title, lines }) => (
+            <section key={title}>
+              <h2>{title}</h2>
+              {lines.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </section>
+          ))}
+        </div>
+
+        <a className="about-link" href="/#inhoud">
+          Lees mijn blogs <Arrow />
+        </a>
+      </main>
+
       <Colofon />
     </div>
   )
