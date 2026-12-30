@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 6
+          fetch-depth: 7
       - name: Controleer bestanden en pas de wijzigingen toe op de originele versie
         run: |
           echo "$PATCH  profiel.patch" | sha256sum -c
@@ -52,6 +52,9 @@ jobs:
           mkdir screens
           # Open de pagina per formaat opnieuw. Bij een resize kan Chrome de vorige afbeelding annuleren.
           sed -i '/await page.emulateMedia({ colorScheme/a\    await page.reload()\n    await page.evaluate(() => document.fonts.ready)' "$RUNNER_TEMP/controle.cjs"
+          # Wacht tot de overgang klaar is. Klik met de muis zonder automatisch naar de knop te scrollen.
+          sed -i '/await page.waitForURL(base + .*week-1.*)/a\  await page.waitForLoadState("networkidle")\n  await page.evaluate(() => document.activeViewTransition?.finished)\n  await page.waitForFunction(() => !document.documentElement.matches(":active-view-transition"))' "$RUNNER_TEMP/controle.cjs"
+          sed -i '/await page.locator(.*data-open.*).click()/c\  const button = await page.locator("[data-open]").boundingBox()\n  console.log("Knop",button)\n  await page.mouse.click(button.x + button.width/2, button.y + button.height/2)' "$RUNNER_TEMP/controle.cjs"
           node "$RUNNER_TEMP/controle.cjs"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
@@ -61,7 +64,7 @@ jobs:
           retention-days: 1
   wijzigingsvoorstel:
     needs: test
-    if: github.event.before == 'c811564e6eaa5ff2fb4418ac1ca3c69062815c8b' && github.repository == 'Almoustafa12/stage-blogs'
+    if: github.event.before == 'cea6d1e7bede528a8aeeada4d7477b0123ae23a7' && github.repository == 'Almoustafa12/stage-blogs'
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -69,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 6
+          fetch-depth: 7
       - name: Zet alleen de geteste code op een nieuwe branch
         run: |
           echo "$PATCH  profiel.patch" | sha256sum -c
