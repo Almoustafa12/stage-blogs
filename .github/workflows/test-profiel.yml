@@ -8,7 +8,7 @@ permissions:
 env:
   BASE: 7df1503cb0329d2a97484892df7821598f93ca0a
   PATCH: 47c3443d59342a15c56bec578b60b2e6a54b0799e70cde5f61b32ab075034817
-  CHECK: 9361b119055d8502456f29bd1d71f2ff9fa459845f3d260f172d70cfd53a6bf8
+  CHECK: da59649696f28581baad58d535e01f1a7f045a097c07429ddccfadbf1f17d3e2
   NEXT_TELEMETRY_DISABLED: 1
 jobs:
   test:
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 5
       - name: Controleer bestanden en pas de wijzigingen toe op de originele versie
         run: |
           echo "$PATCH  profiel.patch" | sha256sum -c
@@ -59,7 +59,7 @@ jobs:
           retention-days: 1
   wijzigingsvoorstel:
     needs: test
-    if: github.event.before == '56d7ee589e78428e0857084893d71f1025452cc4' && github.repository == 'Almoustafa12/stage-blogs'
+    if: github.event.before == '5d296259abbd2b7fbbd4539956a88a56443ad8b7' && github.repository == 'Almoustafa12/stage-blogs'
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -67,7 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 3
+          fetch-depth: 5
       - name: Zet alleen de geteste code op een nieuwe branch
         run: |
           echo "$PATCH  profiel.patch" | sha256sum -c
