@@ -5,7 +5,7 @@ import { useFormStatus } from 'react-dom'
 import { deletePost } from './actions'
 
 function ConfirmButton() {
-  let { pending } = useFormStatus()
+  const { pending } = useFormStatus()
   return (
     <button className="adm-btn adm-btn--danger" disabled={pending}>
       {pending ? 'Bezig…' : 'Ja, verwijderen'}
@@ -14,7 +14,7 @@ function ConfirmButton() {
 }
 
 export function DeleteButton({ slug, sha, title }: { slug: string; sha: string; title: string }) {
-  let [asking, setAsking] = useState(false)
+  const [asking, setAsking] = useState(false)
 
   if (!asking) {
     return (

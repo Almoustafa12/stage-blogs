@@ -1,3 +1,5 @@
+import { parseFrontmatter, parseTags, unescapeText } from 'lib/post-text'
+import { weekTitle } from 'app/site'
 import fs from 'fs'
 import path from 'path'
 import type { CSSProperties } from 'react'
@@ -38,18 +40,18 @@ const PALETTE = [
 ]
 
 export function weekColor(week: number) {
-  let index = (Math.max(week, 1) - 1) % PALETTE.length
+  const index = (Math.max(week, 1) - 1) % PALETTE.length
   return PALETTE[index]
 }
 
 // CSS-variabelen voor alles wat de kleur van een week gebruikt.
 export function weekStyle(week: number): CSSProperties {
-  let c = weekColor(week)
+  const color = weekColor(week)
   return {
-    '--c': c.bg,
-    '--c-ink': c.ink,
-    '--c-light': c.light,
-    '--c-dark': c.dark,
+    '--c': color.bg,
+    '--c-ink': color.ink,
+    '--c-light': color.light,
+    '--c-dark': color.dark,
   } as CSSProperties
 }
 
@@ -60,46 +62,16 @@ export function pad2(n: number) {
 
 export type Tag = { name: string; slug: string; count: number }
 
-// "Code, Lessons learned" -> ['Code', 'Lessons learned'] (dubbels en lege weg)
-export function parseTags(value: string | undefined) {
-  let seen = new Set<string>()
-  return (value || '')
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter((tag) => tag && !seen.has(tag.toLowerCase()) && seen.add(tag.toLowerCase()))
-}
+export { parseTags }
 
 export function slugify(text: string) {
   return text
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/&/g, ' en ')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-}
-
-// De bovenkant van een blog (tussen de twee ---) is optioneel.
-// Zonder die bovenkant komt het weeknummer uit de bestandsnaam (week-3.mdx = week 3).
-function parseFrontmatter(fileContent: string) {
-  let frontmatterRegex = /^---\s*([\s\S]*?)\s*---/
-  let match = frontmatterRegex.exec(fileContent)
-  let metadata: Record<string, string> = {}
-  if (!match) {
-    return { metadata, content: fileContent.trim() }
-  }
-  let content = fileContent.replace(frontmatterRegex, '').trim()
-  match[1]
-    .trim()
-    .split('\n')
-    .forEach((line) => {
-      let [key, ...valueArr] = line.split(': ')
-      if (!key.trim()) return
-      let value = valueArr.join(': ').trim()
-      value = value.replace(/^['"](.*)['"]$/, '$1') // aanhalingstekens weg
-      metadata[key.trim()] = value
-    })
-  return { metadata, content }
 }
 
 // Gewone tekst zonder opmaaktekens, per alinea.
@@ -108,28 +80,24 @@ function plainParagraphs(content: string) {
     .split(/\n\s*\n/)
     .map((block) => block.trim())
     .filter((block) => block && !/^([-*>#<]|\d+\.\s)/.test(block))
-    .map((block) =>
-      block
-        // eerst opmaaktekens weg (**vet**, _schuin_), dan tekens die als gewone tekst bedoeld zijn terugzetten
-        .replace(/(?<!\\)[*_`]/g, '')
-        .replace(/\\([!-/:-@[-`{-~])|&#(\d+);/g, (_, ch, code) => ch ?? String.fromCharCode(Number(code)))
-        .replace(/\s+/g, ' ')
-        .trim()
-    )
+    .map((block) => {
+      const plain = block.replace(/(?<!\\)[*_`]/g, '')
+      return unescapeText(plain).replace(/\s+/g, ' ').trim()
+    })
 }
 
 // Korte samenvatting uit de eerste alinea, voor zoekmachines en RSS.
-function summaryFrom(content: string) {
-  let text = plainParagraphs(content)[0] || ''
+function summaryFrom(paragraphs: string[]) {
+  const text = paragraphs[0] || ''
   return text.length > 160 ? text.slice(0, 157).replace(/\s+\S*$/, '') + '…' : text
 }
 
 // Wat langere inleiding voor de inhoudstafel: hele zinnen, tot ongeveer 100 tekens.
-function excerptFrom(content: string) {
-  let sentences = plainParagraphs(content).join(' ').match(/[^.!?]+[.!?]+/g) || []
+function excerptFrom(paragraphs: string[]) {
+  const sentences = paragraphs.join(' ').match(/[^.!?]+[.!?]+/g) || []
   let excerpt = ''
-  for (let sentence of sentences) {
-    let next = (excerpt + ' ' + sentence.trim()).trim()
+  for (const sentence of sentences) {
+    const next = (excerpt + ' ' + sentence.trim()).trim()
     if (excerpt && next.length > 220) break
     excerpt = next
     if (excerpt.length >= 100) break
@@ -138,7 +106,7 @@ function excerptFrom(content: string) {
 }
 
 function readingMinutesOf(content: string) {
-  let words = content
+  const words = content
     .replace(/<[^>]+>/g, ' ')
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .split(/\s+/)
@@ -148,8 +116,8 @@ function readingMinutesOf(content: string) {
 
 // De eerste gewone alinea wordt de inleiding (groot onder de titel).
 function splitLead(content: string) {
-  let blocks = content.split(/\n\s*\n/)
-  let first = (blocks[0] || '').trim()
+  const blocks = content.split(/\n\s*\n/)
+  const first = (blocks[0] || '').trim()
   if (first && !/^([-*>#<|]|\d+\.\s)/.test(first)) {
     return { lead: first, body: blocks.slice(1).join('\n\n').trim() }
   }
@@ -158,7 +126,7 @@ function splitLead(content: string) {
 
 function headingsOf(content: string) {
   return Array.from(content.matchAll(/^##\s+(.+)$/gm)).map((m) => {
-    let text = m[1].replace(/[*_`]/g, '').trim()
+    const text = m[1].replace(/[*_`]/g, '').trim()
     return { id: slugify(text), text }
   })
 }
@@ -168,21 +136,24 @@ function getMDXFiles(dir: string) {
 }
 
 function readPost(dir: string, file: string): Post {
-  let raw = fs.readFileSync(path.join(dir, file), 'utf-8')
-  let { metadata, content } = parseFrontmatter(raw)
-  let slug = path.basename(file, path.extname(file))
-  let week = parseInt(metadata.week || (slug.match(/\d+/) || ['0'])[0], 10)
+  const raw = fs.readFileSync(path.join(dir, file), 'utf-8')
+  const { metadata, content } = parseFrontmatter(raw)
+  const slug = path.basename(file, path.extname(file))
+  const fileWeek = slug.match(/\d+/)?.[0] || '0'
+  const week = parseInt(metadata.week || fileWeek, 10)
+  const paragraphs = plainParagraphs(content)
+
   return {
     slug,
     content,
     ...splitLead(content),
     headings: headingsOf(content),
     metadata: {
-      title: metadata.title || `Week ${week} bij Nexu`,
+      title: metadata.title || weekTitle(week),
       week,
       publishedAt: metadata.publishedAt || undefined,
-      summary: metadata.summary || summaryFrom(content),
-      excerpt: metadata.summary || excerptFrom(content),
+      summary: metadata.summary || summaryFrom(paragraphs),
+      excerpt: metadata.summary || excerptFrom(paragraphs),
       readingMinutes: readingMinutesOf(content),
       image: metadata.image || undefined,
       tags: parseTags(metadata.tags),
@@ -192,7 +163,7 @@ function readPost(dir: string, file: string): Post {
 
 // Alle blogs, in volgorde: week 1 eerst.
 export function getBlogPosts(): Post[] {
-  let dir = path.join(process.cwd(), 'app', 'blog', 'posts')
+  const dir = path.join(process.cwd(), 'app', 'blog', 'posts')
   return getMDXFiles(dir)
     .map((file) => readPost(dir, file))
     .sort((a, b) => a.metadata.week - b.metadata.week || a.slug.localeCompare(b.slug))
@@ -200,11 +171,11 @@ export function getBlogPosts(): Post[] {
 
 // Alle tags met hoeveel blogs ze hebben: de meest gebruikte eerst.
 export function getTags(posts = getBlogPosts()): Tag[] {
-  let tags = new Map<string, Tag>()
-  for (let post of posts) {
-    for (let name of post.metadata.tags) {
-      let slug = slugify(name)
-      let tag = tags.get(slug) || { name, slug, count: 0 }
+  const tags = new Map<string, Tag>()
+  for (const post of posts) {
+    for (const name of post.metadata.tags) {
+      const slug = slugify(name)
+      const tag = tags.get(slug) || { name, slug, count: 0 }
       tag.count++
       tags.set(slug, tag)
     }
@@ -229,7 +200,7 @@ export function formatDate(date: string) {
 
 // "Week 2 · 9 oktober 2026 · 2 min lezen"
 export function metaLine(post: Post, withWeek = true) {
-  let parts = withWeek ? [`Week ${post.metadata.week}`] : []
+  const parts = withWeek ? [`Week ${post.metadata.week}`] : []
   if (post.metadata.publishedAt) parts.push(formatDate(post.metadata.publishedAt))
   parts.push(`${post.metadata.readingMinutes} min lezen`)
   return parts.join(' · ')

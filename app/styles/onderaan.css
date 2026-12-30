@@ -1,0 +1,117 @@
+/* einde van het artikel */
+.ft-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 1.2em;
+  font: italic 500 1.35rem/1 var(--text);
+  color: var(--acc);
+}
+
+.ft-sq {
+  width: 13px;
+  height: 13px;
+  background: var(--acc);
+}
+
+/* volgend nummer */
+.more {
+  max-width: 54rem;
+  margin: 72px auto 0;
+  padding: 0 var(--gutter);
+}
+
+.more-grid.more-grid--solo {
+  grid-template-columns: 1fr;
+}
+
+.more-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) 1fr;
+  gap: 24px;
+  align-items: center;
+  margin-top: 22px;
+}
+
+.more-cover {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transform: rotate(-3deg);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+a.more-cover:hover {
+  transform: rotate(0deg) translateY(-6px);
+}
+
+.more-k {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  font: 650 0.8rem/1.2 var(--display);
+  font-stretch: 100%;
+  color: var(--muted);
+}
+
+.more-t {
+  margin: 8px 0 10px;
+  font: 800 1.9rem/0.98 var(--display);
+  font-stretch: 74%;
+}
+
+.more-t a {
+  text-decoration: none;
+}
+
+.more-ex {
+  margin: 0;
+  font: 400 1.02rem/1.45 var(--text);
+  color: var(--muted);
+}
+
+.more-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 0.95rem/1.25 var(--display);
+  font-stretch: 100%;
+  text-decoration: none;
+  color: var(--acc);
+}
+
+@media (max-width: 560px) {
+  .more-grid {
+    grid-template-columns: 132px 1fr;
+    gap: 18px;
+  }
+
+  .more-t {
+    font-size: 1.5rem;
+  }
+
+  .more-ex {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  body {
+    font-size: 1.22rem;
+  }
+
+  .route,
+  .bon-paper,
+  .stat {
+    padding-left: 30px;
+    padding-right: 30px;
+  }
+}

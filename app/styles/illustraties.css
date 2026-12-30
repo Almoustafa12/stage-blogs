@@ -1,0 +1,313 @@
+/* --- <Route>: de weg van een bestelling --- */
+.route {
+  margin: 0.6em 0 1.8em;
+  padding: 22px 20px 26px;
+  border-radius: 20px;
+  background: var(--paper-hi);
+}
+
+.route-cap {
+  margin: 0 0 20px;
+  font: 800 1.35rem/1 var(--display);
+  font-stretch: 80%;
+}
+
+.route-body {
+  position: relative;
+}
+
+.route-rail {
+  position: absolute;
+  left: 19px;
+  top: 20px;
+  bottom: 20px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.route-fill {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--p, 1) * 100%);
+  border-radius: 3px;
+  background: var(--acc);
+}
+
+.route-pkg {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--p, 1) * 100%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--sticker);
+  color: var(--sticker-ink);
+  box-shadow: 0 6px 14px rgba(var(--shadow), 0.3);
+  transform: translate(-50%, -50%) rotate(calc(var(--p, 1) * 360deg));
+}
+
+html:not(.motion) .route-pkg {
+  display: none;
+}
+
+.route-pkg svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.route-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.route-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  column-gap: 14px;
+  align-items: start;
+}
+
+.route-dot {
+  grid-row: span 2;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2.5px solid var(--acc);
+  border-radius: 50%;
+  background: var(--acc);
+  color: var(--paper-hi);
+  font: 800 0.8rem/1 var(--display);
+  font-stretch: 100%;
+  transition:
+    background-color 0.35s,
+    color 0.35s,
+    border-color 0.35s;
+}
+
+.route-name {
+  padding-top: 4px;
+  font: 800 1.25rem/1.08 var(--display);
+  font-stretch: 84%;
+}
+
+.route-sub {
+  font: 400 1rem/1.4 var(--text);
+  color: var(--muted);
+}
+
+.motion .route-stop .route-dot {
+  border-color: var(--line);
+  background: var(--paper-hi);
+  color: var(--muted);
+}
+
+.motion .route-stop.is-on .route-dot {
+  border-color: var(--acc);
+  background: var(--acc);
+  color: var(--paper-hi);
+}
+
+/* --- <Bon>: leveringsbon die zich afvinkt --- */
+.bon {
+  margin: 0.4em 0 2em;
+  filter: drop-shadow(0 16px 22px rgba(var(--shadow), 0.2)) drop-shadow(0 1px 1px rgba(var(--shadow), 0.18));
+}
+
+.bon-paper {
+  --z: 9px;
+  padding: 28px 22px 26px;
+  background: var(--slip);
+  transform: rotate(-0.6deg);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--z)) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--z)) 51% repeat-x;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--z)) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--z)) 51% repeat-x;
+}
+
+.bon-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed var(--line);
+  font-family: var(--display);
+}
+
+.bon-t {
+  font-size: 1.4rem;
+  font-weight: 850;
+  font-stretch: 118%;
+  line-height: 1;
+}
+
+.bon-c {
+  font-size: 0.8rem;
+  font-weight: 650;
+  font-stretch: 100%;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.bon-list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bon-item {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.bon-box {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 2px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+
+.bon-box svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.6, 0, 0.2, 1) 0.1s;
+}
+
+.motion .bon-item:not(.is-on) .bon-box svg {
+  stroke-dashoffset: 20;
+}
+
+.bon-text {
+  font: 400 1.04rem/1.45 var(--text);
+}
+
+.bon-text b {
+  font-weight: 650;
+}
+
+.bon-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 16px 0 0;
+  font: 650 0.8rem/1 var(--display);
+  color: var(--muted);
+}
+
+.bon-sign {
+  font: italic 500 1.9rem/1 var(--text);
+  color: var(--acc);
+  transform: rotate(-5deg);
+}
+
+/* --- <Getal>: van 30 naar 29 --- */
+.stat {
+  margin: 0.2em 0 2em;
+  padding: 24px 22px 22px;
+  border-radius: 20px;
+  background: var(--c);
+  color: var(--c-ink);
+}
+
+.stat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  font-family: var(--display);
+}
+
+.stat-was {
+  position: relative;
+  font-size: 5rem;
+  font-weight: 900;
+  font-stretch: 58%;
+  line-height: 0.76;
+  color: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+.stat-was::after {
+  content: '';
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: 46%;
+  height: 0.09em;
+  border-radius: 99px;
+  background: var(--pen);
+  transform: rotate(-14deg);
+  transform-origin: 0 50%;
+  transition: transform 0.5s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.motion .stat:not(.is-in) .stat-was::after {
+  transform: rotate(-14deg) scaleX(0);
+}
+
+.stat-num {
+  display: inline-flex;
+  margin: -0.14em 0 -0.12em;
+  font-size: 10rem;
+  font-weight: 900;
+  font-stretch: 54%;
+  line-height: 1;
+}
+
+.odo {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * -1em));
+}
+
+.motion .stat:not(.is-in) .odo-strip {
+  transform: translateY(calc(var(--f) * -1em));
+}
+
+.motion .stat.is-in .odo-strip {
+  transition: transform 1.7s cubic-bezier(0.2, 0.8, 0.15, 1) calc(0.35s + var(--k) * 0.12s);
+}
+
+.odo-strip > span {
+  display: block;
+  height: 1em;
+}
+
+.stat-cap {
+  margin-top: 16px;
+  font: 400 1.08rem/1.45 var(--text);
+}

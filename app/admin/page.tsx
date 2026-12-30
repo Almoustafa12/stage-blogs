@@ -6,14 +6,15 @@ import { DeleteButton } from './delete-button'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
-function weekLabel(slug: string) {
+function weekLabel(slug: string | string[] | undefined) {
+  if (typeof slug !== 'string' || !isPostSlug(slug)) return ''
   return `Week ${slug.replace('week-', '')}`
 }
 
 export default async function AdminHome({ searchParams }: Props) {
   await requireAdmin()
-  let params = await searchParams
-  let store = getStore()
+  const params = await searchParams
+  const store = getStore()
   let posts: StoredPost[] = []
   let loadError = ''
   if (store) {
@@ -24,10 +25,10 @@ export default async function AdminHome({ searchParams }: Props) {
     }
   }
 
-  let saved = typeof params.opgeslagen === 'string' && isPostSlug(params.opgeslagen) ? params.opgeslagen : ''
-  let deleted = typeof params.verwijderd === 'string' && isPostSlug(params.verwijderd) ? params.verwijderd : ''
-  let online = store?.kind === 'github'
-  let later = online ? ' De site is binnen ongeveer een minuut bijgewerkt.' : ''
+  const saved = weekLabel(params.opgeslagen)
+  const deleted = weekLabel(params.verwijderd)
+  const online = store?.kind === 'github'
+  const later = online ? ' De site is binnen ongeveer een minuut bijgewerkt.' : ''
 
   return (
     <main className="adm-main">
@@ -43,8 +44,8 @@ export default async function AdminHome({ searchParams }: Props) {
         </nav>
       </header>
 
-      {saved && <p className="adm-ok">{weekLabel(saved)} is opgeslagen.{later}</p>}
-      {deleted && <p className="adm-ok">{weekLabel(deleted)} is verwijderd.{later}</p>}
+      {saved && <p className="adm-ok">{saved} is opgeslagen.{later}</p>}
+      {deleted && <p className="adm-ok">{deleted} is verwijderd.{later}</p>}
       {params.fout === 'verwijderen' && (
         <p className="adm-alert">Verwijderen is mislukt. Laad de pagina opnieuw en probeer het nog eens.</p>
       )}

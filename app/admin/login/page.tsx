@@ -5,7 +5,7 @@ import { LoginForm } from './login-form'
 
 export default async function LoginPage() {
   if (await readSession()) redirect('/admin')
-  let ready = adminConfig().ready
+  const ready = adminConfig().ready
 
   return (
     <main className="adm-login">

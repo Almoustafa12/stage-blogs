@@ -70,11 +70,36 @@ export const viewport: Viewport = {
   ],
 }
 
-// Dit stukje draait meteen, nog voor de pagina getekend wordt:
-// - 'js' en 'motion' aanzetten (motion niet als iemand minder beweging wil);
-// - lukt het script niet binnen 5 seconden, dan toont de pagina alles zonder animatie;
-// - kom je terug van een artikel naar de kiosk, dan vliegt die cover terug op zijn plaats.
-const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');setTimeout(function(){if(!d.classList.contains('mag-ready'))d.classList.remove('js','motion')},5000);addEventListener('pagereveal',function(e){if(!e.viewTransition||!window.navigation||!navigation.activation)return;try{var from=navigation.activation.from&&new URL(navigation.activation.from.url).pathname.match(/\\/blog\\/([^/]+)/);if(!from||!document.querySelector('.pg--kiosk'))return;var el=document.querySelector('.rack-link[data-slug="'+from[1]+'"] .cv');if(!el)return;el.style.viewTransitionName='cover';e.viewTransition.finished.finally(function(){el.style.viewTransitionName=''})}catch(_){}})})();`
+// Dit draait vóór de eerste weergave. Bij een trage verbinding blijft de tekst leesbaar.
+const bootScript = `
+  (function () {
+    const html = document.documentElement
+    html.classList.add('js')
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      html.classList.add('motion')
+    }
+
+    setTimeout(() => {
+      if (!html.classList.contains('mag-ready')) html.classList.remove('js', 'motion')
+    }, 5000)
+
+    // Bij teruggaan naar de kiosk schuift de cover terug in het rek.
+    addEventListener('pagereveal', (event) => {
+      const url = window.navigation?.activation?.from?.url
+      if (!event.viewTransition || !url || !document.querySelector('.pg--kiosk')) return
+
+      const [, section, slug] = new URL(url).pathname.split('/')
+      if (section !== 'blog' || !slug) return
+      const cover = document.querySelector('.rack-link[data-slug="' + CSS.escape(slug) + '"] .cv')
+      if (!cover) return
+
+      cover.style.viewTransitionName = 'cover'
+      event.viewTransition.finished.finally(() => {
+        cover.style.viewTransitionName = ''
+      })
+    })
+  })()
+`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

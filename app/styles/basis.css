@@ -1,0 +1,137 @@
+/* ==========================================================================
+   De Stagiair — een weekblad over mijn stage
+   Kleuren uit de wereld van het werk: apotheekwit, apotheekinkt en het geel
+   van een prijssticker. Elk nummer heeft een eigen kleur (zie app/blog/utils.ts).
+   ========================================================================== */
+
+:root {
+  --paper: #e9ece6;
+  --paper-hi: #f4f6f1;
+  --ink: #0f2219;
+  --muted: #526158;
+  --line: rgba(15, 34, 25, 0.16);
+  --sticker: #f7e14b;
+  --sticker-ink: #1c1a05;
+  --slip: #fbfcf8;
+  --pen: #d7263d;
+  --shadow: 5, 20, 12;
+
+  --display: var(--font-display), 'Arial Narrow', Arial, sans-serif;
+  --text: var(--font-serif), Georgia, serif;
+
+  --gutter: clamp(16px, 4.2vw, 44px);
+  --maxw: 1280px;
+  --bar: 52px;
+  /* breedte van de naam per lettergrootte; mag.js meet dit precies na */
+  --mk: 6.35;
+
+  color-scheme: light;
+}
+
+/* donker: volgt het systeem, tenzij de kijker zelf licht of donker kiest (data-theme) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #0d1813;
+    --paper-hi: #15231c;
+    --ink: #e4ece6;
+    --muted: #97a69d;
+    --line: rgba(228, 236, 230, 0.16);
+    --slip: #1a2620;
+    --pen: #ff6b7a;
+    --shadow: 0, 0, 0;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --paper: #0d1813;
+  --paper-hi: #15231c;
+  --ink: #e4ece6;
+  --muted: #97a69d;
+  --line: rgba(228, 236, 230, 0.16);
+  --slip: #1a2620;
+  --pen: #ff6b7a;
+  --shadow: 0, 0, 0;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.125rem/1.6 var(--text);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sticker);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--sticker);
+  color: var(--sticker-ink);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.arrow {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Elk nummer: accentkleur op de pagina (volgt licht/donker via color-scheme) */
+.pg--feature,
+.toc-list > li,
+.nf {
+  --acc: light-dark(var(--c-light, #0b6b47), var(--c-dark, #72d3a3));
+}
+
+.sec-h {
+  margin: 0;
+  font: 800 clamp(1.7rem, 6.4vw, 2.6rem) / 0.95 var(--display);
+  font-stretch: 78%;
+  letter-spacing: -0.01em;
+}

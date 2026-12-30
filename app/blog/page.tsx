@@ -1,8 +1,9 @@
+import { SITE } from 'app/site'
 import { Kiosk } from 'app/components/kiosk'
 
 export const metadata = {
   title: 'Mijn blogs',
-  description: 'Alle weken van mijn stage bij Nexu, van week 1 tot nu.',
+  description: `Alle weken van mijn stage bij ${SITE.company}, van week 1 tot nu.`,
   alternates: { canonical: '/' },
 }
 

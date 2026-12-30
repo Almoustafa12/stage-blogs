@@ -4,7 +4,7 @@ import { useActionState } from 'react'
 import { login, type LoginState } from '../actions'
 
 export function LoginForm() {
-  let [state, action, pending] = useActionState<LoginState, FormData>(login, {})
+  const [state, action, pending] = useActionState<LoginState, FormData>(login, {})
 
   return (
     <form action={action} className="adm-form">

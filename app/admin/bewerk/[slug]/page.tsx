@@ -8,8 +8,8 @@ type Props = { params: Promise<{ slug: string }> }
 
 export default async function EditPostPage({ params }: Props) {
   await requireAdmin()
-  let { slug } = await params
-  let store = getStore()
+  const { slug } = await params
+  const store = getStore()
   if (!store || !isPostSlug(slug)) notFound()
 
   let error = ''

@@ -1,0 +1,114 @@
+/* ==========================================================================
+   De cover van een nummer
+   ========================================================================== */
+
+.cv {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  container-type: size;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--c);
+  color: var(--c-ink);
+  font-family: var(--display);
+  border-radius: 2px;
+  box-shadow:
+    0 1px 2px rgba(var(--shadow), 0.22),
+    0 22px 44px -18px rgba(var(--shadow), 0.6);
+  --fx: 0.5;
+  --fy: 0.5;
+}
+
+.cv-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6cqi 6cqi 5cqi 7.4cqi;
+}
+
+/* "WEEK" over de volle breedte, zoals de naam van een tijdschrift */
+.cv-week {
+  display: block;
+  white-space: nowrap;
+  font-size: calc(86cqi / 4.52);
+  font-weight: 900;
+  font-stretch: 150%;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+}
+
+/* Het grote nummer, als hologramfolie. --fx/--fy verschuiven de glans. */
+.cv-num {
+  display: block;
+  margin: 0 0 -2.4cqi -1.4cqi;
+  font-size: calc(min(150cqi, 92cqb) / (1 + (var(--nd, 1) - 1) * 0.46));
+  font-weight: 900;
+  font-stretch: 50%;
+  line-height: 0.74;
+  letter-spacing: -0.03em;
+  color: transparent;
+  background-image:
+    linear-gradient(112deg, transparent 22%, rgba(255, 255, 255, 0.75) 34%, transparent 46%),
+    repeating-linear-gradient(118deg, #ffc9d9 0%, #fff1a6 6%, #c3f5d2 12%, #b9e3ff 18%, #e0c6ff 24%, #ffc9d9 30%),
+    linear-gradient(165deg, #f5f7f9 0%, #bcc3ca 24%, #ffffff 44%, #8e97a1 62%, #edf0f2 80%, #aeb6be 100%);
+  background-size:
+    320% 100%,
+    420% 420%,
+    100% 100%;
+  background-position:
+    calc(var(--fx) * 100%) 0,
+    calc(var(--fx) * 70%) calc(var(--fy) * 100%),
+    0 0;
+  background-blend-mode: soft-light, multiply, normal;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0.5cqi 0 rgba(0, 0, 0, 0.22));
+}
+
+/* papierkorrel, glans en de rug van het tijdschrift */
+.cv-grain,
+.cv-gloss,
+.cv-spine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cv-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.22;
+  mix-blend-mode: soft-light;
+}
+
+.cv-gloss {
+  background: linear-gradient(108deg, transparent 32%, rgba(255, 255, 255, 0.2) 48%, transparent 64%);
+  background-size: 260% 100%;
+  background-position: calc(var(--fx) * 100%) 0;
+  mix-blend-mode: soft-light;
+}
+
+.cv-spine {
+  right: auto;
+  width: 4.2cqi;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.12) 46%, rgba(0, 0, 0, 0.06) 70%, transparent);
+}
+
+/* de naam van de site (colofon) */
+.mast-small {
+  display: block;
+  font-style: italic;
+  font-weight: 700;
+  font-stretch: 92%;
+}
+
+.mast-big {
+  display: block;
+  white-space: nowrap;
+  font-weight: 900;
+  font-stretch: 150%;
+  letter-spacing: -0.01em;
+}

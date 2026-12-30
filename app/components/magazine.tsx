@@ -9,7 +9,7 @@ export const YEAR = new Date().getFullYear()
 // ---------- kleine bouwstenen ----------
 
 export function Arrow({ dir = 'right' }: { dir?: 'right' | 'left' | 'down' }) {
-  let rotate = { right: 0, down: 90, left: 180 }[dir]
+  const rotate = { right: 0, down: 90, left: 180 }[dir]
   return (
     <svg className="arrow" viewBox="0 0 20 20" aria-hidden="true" style={{ transform: `rotate(${rotate}deg)` }}>
       <path d="M3 10h13M11 4.5 16.5 10 11 15.5" />
@@ -32,7 +32,7 @@ export function Letters({ text }: { text: string }) {
 
 // De naam van de site, altijd even breed (de letters rekken mee).
 export function Mast({ className }: { className: string }) {
-  let { small, big } = mastParts()
+  const { small, big } = mastParts()
   return (
     <span className={className}>
       {small && <span className="mast-small">{small}</span>}
@@ -44,15 +44,16 @@ export function Mast({ className }: { className: string }) {
 // ---------- de cover van een week: alleen "Week" en het nummer ----------
 
 export function Cover({ week, slug }: { week: number; slug?: string }) {
-  let n = String(week)
+  const number = String(week)
+  const digits = Math.min(number.length, 3)
   return (
-    <div className="cv" style={{ ...weekStyle(week), ...vars({ '--nd': Math.min(n.length, 3) }) }} data-cover={slug || ''}>
+    <div className="cv" style={{ ...weekStyle(week), ...vars({ '--nd': digits }) }} data-cover={slug || ''}>
       <div className="cv-in" aria-label={`Week ${week}`}>
         <span className="cv-week" aria-hidden="true">
           Week
         </span>
         <span className="cv-num" aria-hidden="true">
-          {n}
+          {number}
         </span>
       </div>
       <span className="cv-grain" aria-hidden="true" />

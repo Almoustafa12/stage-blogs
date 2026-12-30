@@ -15,14 +15,14 @@ function ogImageFor(week: number, title: string) {
 }
 
 export async function generateMetadata({ params }: Props) {
-  let { slug } = await params
-  let post = getBlogPosts().find((post) => post.slug === slug)
+  const { slug } = await params
+  const post = getBlogPosts().find((post) => post.slug === slug)
   if (!post) {
     return
   }
 
-  let { title, week, publishedAt: publishedTime, summary: description, image } = post.metadata
-  let ogImage = image ? image : ogImageFor(week, title)
+  const { title, week, publishedAt: publishedTime, summary: description, image } = post.metadata
+  const ogImage = image || ogImageFor(week, title)
 
   return {
     title,
@@ -45,13 +45,14 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function Page({ params }: Props) {
-  let { slug } = await params
-  let posts = getBlogPosts()
-  let index = posts.findIndex((post) => post.slug === slug)
+  const { slug } = await params
+  const posts = getBlogPosts()
+  const index = posts.findIndex((post) => post.slug === slug)
   if (index < 0) {
     notFound()
   }
-  let post = posts[index]
+  const post = posts[index]
+  const { title, week, publishedAt, summary } = post.metadata
 
   return (
     <>
@@ -62,11 +63,11 @@ export default async function Page({ params }: Props) {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
-            headline: post.metadata.title,
-            datePublished: post.metadata.publishedAt,
-            dateModified: post.metadata.publishedAt,
-            description: post.metadata.summary,
-            image: ogImageFor(post.metadata.week, post.metadata.title),
+            headline: title,
+            datePublished: publishedAt,
+            dateModified: publishedAt,
+            description: summary,
+            image: ogImageFor(week, title),
             url: `${baseUrl}/blog/${post.slug}`,
             author: { '@type': 'Person', name: SITE.author },
           }),
